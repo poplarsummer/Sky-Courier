@@ -1,17 +1,23 @@
 *{box-sizing:border-box}
 body{margin:0;background:#a8daf3;color:#153b49;font:16px/1.5 "Microsoft YaHei",system-ui,sans-serif;overflow:hidden}
 #game,canvas,.overlay{position:fixed;inset:0;width:100%;height:100%}
-.brand,.mission,.inventory,footer,#notice,#crosshair{position:fixed;pointer-events:none}
+.brand,.mission,footer,#notice,#crosshair{position:fixed;pointer-events:none}
 .brand{top:24px;left:30px;text-shadow:0 1px 4px #ffffffb0}
 .brand span{letter-spacing:.22em;font-size:13px;font-weight:800}
 h1,h2,p{margin:0}
 h1{font-size:34px;letter-spacing:.08em;line-height:1.25}
-.mission,.inventory,footer{background:#f6fcfff0;box-shadow:0 4px 18px #27577020;border:1px solid white;border-radius:12px}
+.mission,footer{background:#f6fcfff0;box-shadow:0 4px 18px #27577020;border:1px solid white;border-radius:12px}
 .mission{top:25px;right:30px;padding:10px 16px;display:grid}
 .mission span{font-size:14px;color:#386171}
-.inventory{bottom:26px;left:30px;display:flex;align-items:center;gap:12px;padding:10px 14px}
-.inventory i{width:26px;height:26px;border-radius:4px;background:linear-gradient(#6aac54 28%,#aa7652 29%);box-shadow:inset -5px -5px #0002}
-.inventory strong{margin-left:8px;font-size:22px;font-variant-numeric:tabular-nums}
+.mission{z-index:2;gap:9px;width:min(345px,calc(100vw - 60px))}
+.ledger,.actions,.order{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.order{padding:6px 0;border-top:1px solid #d5e6ef}
+.order b{font-size:14px}
+.order span{text-align:right}
+.actions button{font-size:14px;padding:6px 10px}
+#receipt{min-height:1.5em;color:#386171;font-size:14px}
+body:not(.walking) .actions button{pointer-events:auto}
+.walking .actions{display:none}
 footer{bottom:26px;right:30px;padding:12px;display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
 kbd{font:inherit;font-weight:800}
 #crosshair,#notice{left:50%;transform:translateX(-50%);color:white;text-shadow:0 1px 3px #152c36}
@@ -26,4 +32,4 @@ p{margin:10px 0 20px;color:#355b69}
 button{background:#175568;color:white;border:0;border-radius:10px;padding:11px 24px;font:inherit;font-weight:700;cursor:pointer}
 button:disabled{opacity:.65;cursor:default}
 button:focus-visible{outline:3px solid #db633c;outline-offset:4px}
-@media(max-width:900px){footer{left:30px;bottom:14px;gap:8px 12px}.inventory{bottom:82px}}
+@media(max-width:900px){footer{left:30px;bottom:14px;gap:8px 12px}}

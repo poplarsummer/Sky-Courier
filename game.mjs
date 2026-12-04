@@ -1,4 +1,4 @@
-const ui = Object.fromEntries(['game','objective','crosshair','notice','stock','overlay','heading','description','start'].map(id => [id, document.getElementById(id)]));
+const ui = Object.fromEntries(['game','crosshair','notice','stock','overlay','heading','description','start','day','coins','orders','buy','closeDay','receipt'].map(id => [id, document.getElementById(id)]));
 
 try {
   const THREE = await import('./vendor/three.module.js');
@@ -38,33 +38,52 @@ function launch(THREE) {
     parent.add(mesh);
     return mesh;
   }
-  function block(x,y,z,green = false) {
+  function block(x,y,z,green = false, fixed = false) {
     const shade = Math.abs(x * 17 + y * 5 + z * 13) % 3;
     const dirt = soil[shade];
     const mesh = box(x,y+0.5,z,1,1,1,green ? [dirt,dirt,grass[shade],dirt,dirt,dirt] : dirt);
-    mesh.userData.cell = {x,y,z};
+    mesh.userData.cell = {x,y,z,fixed};
     if (green) box(0,0.43,0,1.004,0.14,1.004,grass[shade],mesh);
     blocks.set(key(x,y,z),mesh);
     targets.push(mesh);
   }
-  for (const offset of [0,11]) {
+  for (const [offsetX,offsetZ] of [[0,0],[10,0],[0,-13]]) {
     for (let x = -5; x <= 0; x++) {
       for (let z = -2; z <= 2; z++) {
-        block(x+offset,-1,z,true);
-        if ((x !== -5 && x !== 0) || Math.abs(z) < 2) block(x+offset,-2,z);
-        if (x >= -4 && x <= -1 && Math.abs(z) <= 1) block(x+offset,-3,z);
-        if (x >= -3 && x <= -2 && z === 0) block(x+offset,-4,z);
+        block(x+offsetX,-1,z+offsetZ,true,true);
+        if ((x !== -5 && x !== 0) || Math.abs(z) < 2) block(x+offsetX,-2,z+offsetZ,false,true);
+        if (x >= -4 && x <= -1 && Math.abs(z) <= 1) block(x+offsetX,-3,z+offsetZ,false,true);
+        if (x >= -3 && x <= -2 && z === 0) block(x+offsetX,-4,z+offsetZ,false,true);
       }
     }
   }
   const red = material(0xda292e), darkRed = material(0xa81e2b), white = material(0xfff0d9);
-  box(8,0.46,0,0.18,0.92,0.18,darkRed);
-  box(8,1.24,0,0.68,0.72,0.92,red);
-  box(8,1.65,0,0.75,0.14,1,red);
-  box(7.654,1.39,0,0.02,0.085,0.60,darkRed);
-  box(7.65,1.16,0,0.025,0.2,0.31,white);
+  const routes = [
+    {name:'面包岛', x:7, z:0, gap:4, orders:[3,6,19], open:false},
+    {name:'风车岛', x:-3, z:-13, gap:8, orders:[4,0,14], open:false}
+  ];
+  for (const {x,z} of routes) {
+    box(x,0.46,z,0.18,0.92,0.18,darkRed);
+    box(x,1.24,z,0.68,0.72,0.92,red);
+    box(x,1.65,z,0.75,0.14,1,red);
+    box(x-0.346,1.39,z,0.02,0.085,0.60,darkRed);
+    box(x,1.39,z+0.466,0.45,0.085,0.02,darkRed);
+  }
+  const bakery = material(0xe5a45f);
+  box(9,0.65,0,1.65,1.3,2,bakery);
+  box(9,1.42,0,1.82,0.25,2.15,darkRed);
+  box(9,1.61,0,1.5,0.16,1.85,darkRed);
+  box(8.16,0.46,0,0.04,0.92,0.55,white);
+  box(-4.4,1.2,-14,1.2,2.4,1.2,white);
+  box(-4.4,2.47,-14,1.35,0.25,1.35,darkRed);
+  const rotor = new THREE.Group();
+  rotor.position.set(-4.4,2.12,-13.31);
+  rotor.rotation.z = Math.PI/6;
+  scene.add(rotor);
+  box(0,0,0,2.65,0.2,0.16,white,rotor);
+  box(0,0,0,0.2,2.65,0.16,white,rotor);
   const wood = material(0x8d6543), leaf = material(0x579b55), lightLeaf = material(0x83bf65);
-  for (const [x,z] of [[-5,2],[10,2],[11,-2]]) {
+  for (const [x,z] of [[-5,2],[10,2],[10,-2],[-1,-14]]) {
     box(x,0.7,z,0.23,1.4,0.23,wood);
     box(x,1.54,z,0.95,0.75,0.89,leaf);
     box(x+0.13,1.99,z,0.64,0.45,0.62,lightLeaf);
@@ -95,8 +114,67 @@ function launch(THREE) {
   outline.scale.setScalar(1.012);
   scene.add(outline);
   let yaw = -Math.PI/2, pitch = -0.06, velocity = 0, grounded = false;
-  let stock = 0, delivered = false, began = false, noticeTimer;
-  const active = () => document.pointerLockElement === renderer.domElement && !delivered;
+  let stock = 8, coins = 0, day = 1, finished = false, began = false, noticeTimer;
+  const active = () => document.pointerLockElement === renderer.domElement && !finished;
+  function connections() {
+    const pending = [[-3,-1,0]];
+    const visited = new Set();
+    for (let i = 0; i < pending.length; i++) {
+      const [x,y,z] = pending[i];
+      const id = key(x,y,z);
+      if (visited.has(id) || !blocks.has(id) ||
+          blocks.has(key(x,y+1,z)) || blocks.has(key(x,y+2,z))) continue;
+      visited.add(id);
+      for (const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        for (const dy of [-1,0,1]) {
+          if (dy === 1 && blocks.has(key(x,y+3,z))) continue;
+          if (dy === -1 && blocks.has(key(x+dx,y+2,z+dz))) continue;
+          pending.push([x+dx,y+dy,z+dz]);
+        }
+      }
+    }
+    return routes.map(({x,z}) => visited.has(key(x,-1,z)));
+  }
+  function renderOffice() {
+    const connected = connections();
+    ui.day.textContent = finished ? '三天营业结束' : `第 ${day} / 3 天`;
+    ui.stock.textContent = stock;
+    ui.coins.textContent = coins;
+    ui.orders.replaceChildren(...routes.map((route,i) => {
+      const row = document.createElement('div');
+      row.className = 'order';
+      const name = document.createElement('b');
+      name.textContent = `${route.name} · ${route.gap} 格`;
+      const detail = document.createElement('span');
+      const status = route.open ? (connected[i] ? '已连通' : '已断开') : '待首送';
+      const order = route.orders[day-1];
+      detail.textContent = finished ? status : `${status} · ${order ? order + ' 邮币' : '今日无单'}`;
+      row.append(name,detail);
+      return row;
+    }));
+    ui.buy.disabled = !began || finished || coins < 1;
+    ui.closeDay.disabled = !began || finished;
+  }
+  ui.buy.addEventListener('click', () => {
+    if (active() || !began || finished || coins < 1) return;
+    coins--;
+    stock++;
+    renderOffice();
+  });
+  ui.closeDay.addEventListener('click', () => {
+    if (active() || !began || finished) return;
+    const connected = connections();
+    const amounts = routes.map((route,i) => route.open && connected[i] ? route.orders[day-1] : 0);
+    coins += amounts[0]+amounts[1];
+    ui.receipt.textContent = `第 ${day} 天到账 · 面包岛 ${amounts[0]} · 风车岛 ${amounts[1]}`;
+    if (day === 3) {
+      finished = true;
+      ui.heading.textContent = '三天营业结束';
+      ui.description.textContent = `邮局剩余 ${coins} 邮币和 ${stock} 块建材。`;
+      ui.start.textContent = '重新开局';
+    } else day++;
+    renderOffice();
+  });
   function guide(message) {
     clearTimeout(noticeTimer);
     ui.notice.textContent = message;
@@ -149,23 +227,22 @@ function launch(THREE) {
     grounded = false;
     move('y',velocity*dt);
     if (player.y < -13) respawn();
-    if (grounded && Math.abs(player.y)<0.4 && Math.hypot(player.x-8,player.z)<1.15) {
-      delivered = true;
-      ui.objective.textContent = '信件已送达';
-      ui.heading.textContent = '投递成功！';
-      ui.description.textContent = '信已送进对岸的红色邮筒。';
-      ui.start.textContent = '再送一封';
-      ui.overlay.hidden = false;
-      ui.crosshair.hidden = true;
-      document.exitPointerLock();
+    if (grounded && Math.abs(player.y) < 0.4) {
+      for (const route of routes) {
+        if (route.open || Math.hypot(player.x-route.x,player.z-route.z) >= 1.15) continue;
+        route.open = true;
+        guide(`${route.name}首送完成 · 路线已开通`);
+        renderOffice();
+      }
     }
   }
   document.addEventListener('mousedown', event => {
     if (!active() || (event.button !== 0 && event.button !== 2)) return;
     const hit = aim();
     if (!hit) return;
-    const {x,y,z} = hit.object.userData.cell;
+    const {x,y,z,fixed} = hit.object.userData.cell;
     if (event.button === 0) {
+      if (fixed) return guide('浮岛地基固定 · 左键可回收铺设的桥块');
       scene.remove(hit.object);
       blocks.delete(key(x,y,z));
       targets.splice(targets.indexOf(hit.object),1);
@@ -186,7 +263,7 @@ function launch(THREE) {
       block(nx,ny,nz);
       stock--;
     }
-    ui.stock.textContent = stock;
+    renderOffice();
   });
   document.addEventListener('contextmenu', event => { if (active()) event.preventDefault(); });
   document.addEventListener('mousemove', event => {
@@ -206,17 +283,19 @@ function launch(THREE) {
     keys.clear();
     ui.crosshair.hidden = !active();
     ui.overlay.hidden = active();
+    document.body.classList.toggle('walking',active());
     if (active()) began = true;
-    else if (began && !delivered) {
+    else if (began && !finished) {
       ui.heading.textContent = '投递暂停';
-      ui.description.textContent = '继续搭桥，把信送到对岸。';
+      ui.description.textContent = '在右上角买建材或结束营业。两条路线都需先亲自送达。';
       ui.start.textContent = '继续投递';
     }
+    renderOffice();
   });
   function lockError() { ui.description.textContent = '浏览器未能锁定鼠标，请点击按钮重试。'; }
   document.addEventListener('pointerlockerror', lockError);
   ui.start.addEventListener('click', () => {
-    if (delivered) return location.reload();
+    if (finished) return location.reload();
     renderer.domElement.requestPointerLock()?.catch(lockError);
   });
   function resize() {
@@ -228,7 +307,8 @@ function launch(THREE) {
   resize();
   view();
   ui.start.disabled = false;
-  ui.start.textContent = '开始投递';
+  ui.start.textContent = '开始营业';
+  renderOffice();
   let last = performance.now();
   renderer.setAnimationLoop(now => {
     let remaining = Math.min(0.06, Math.max(0,(now-last)/1000));
@@ -242,6 +322,7 @@ function launch(THREE) {
     const hit = active() && aim();
     outline.visible = Boolean(hit);
     if (hit) outline.position.copy(hit.object.position);
+    rotor.rotation.z = now*0.0006;
     renderer.render(scene,camera);
   });
 }

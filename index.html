@@ -9,13 +9,17 @@
 <body>
 <main id="game" aria-label="云端邮差游戏画面"></main>
 <header class="brand"><span>SKY COURIER</span><h1>云端邮差</h1></header>
-<section class="mission"><span>投递任务</span><strong id="objective">将信送到对岸红色邮筒</strong></section>
+<section class="mission" aria-label="邮局面板">
+  <div class="ledger"><strong id="day">第 1 / 3 天</strong><span>建材 <b id="stock">8</b></span><span>邮币 <b id="coins">0</b></span></div>
+  <div id="orders"></div>
+  <div class="actions"><button id="buy" disabled>买 1 块 · 1 邮币</button><button id="closeDay" disabled>结束营业</button></div>
+  <small id="receipt" role="status">按 Esc 操作面板</small>
+</section>
 <div id="crosshair" hidden aria-hidden="true">+</div>
 <div id="notice" role="status"></div>
-<aside class="inventory"><i aria-hidden="true"></i><div>方块库存 <strong id="stock">0</strong></div></aside>
-<footer><span><kbd>W A S D</kbd> 移动</span><span><kbd>空格</kbd> 跳跃</span><span>鼠标 环顾</span><span>左键 挖掘</span><span>右键 放置</span><span><kbd>Esc</kbd> 暂停</span></footer>
+<footer><span><kbd>W A S D</kbd> 移动</span><span><kbd>空格</kbd> 跳跃</span><span>鼠标 环顾</span><span>左键 回收</span><span>右键 铺设</span><span><kbd>Esc</kbd> 邮局面板</span></footer>
 <section class="overlay" id="overlay">
-<div class="card"><div class="stamp" aria-hidden="true">✉</div><h2 id="heading">一封信，两座岛</h2><p id="description">从脚下的浮岛挖几块土，搭一座通往红色邮筒的桥。</p><button id="start" disabled>正在加载</button></div>
+<div class="card"><div class="stamp" aria-hidden="true">✉</div><h2 id="heading">浮岛邮局</h2><p id="description">8 块建材，先选一条路线。搭桥走到岛上的邮筒开通路线。左键回收桥块，右键瞄准桥面外缘铺桥。</p><button id="start" disabled>正在加载</button></div>
 </section>
 <script type="module" src="./game.mjs"></script>
 </body>
