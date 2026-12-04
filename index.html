@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云端邮差</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="game" aria-label="云端邮差游戏画面"></main>
+<header class="brand"><span>SKY COURIER</span><h1>云端邮差</h1></header>
+<section class="mission"><span>投递任务</span><strong id="objective">将信送到对岸红色邮筒</strong></section>
+<div id="crosshair" hidden aria-hidden="true">+</div>
+<div id="notice" role="status"></div>
+<aside class="inventory"><i aria-hidden="true"></i><div>方块库存 <strong id="stock">0</strong></div></aside>
+<footer><span><kbd>W A S D</kbd> 移动</span><span><kbd>空格</kbd> 跳跃</span><span>鼠标 环顾</span><span>左键 挖掘</span><span>右键 放置</span><span><kbd>Esc</kbd> 暂停</span></footer>
+<section class="overlay" id="overlay">
+<div class="card"><div class="stamp" aria-hidden="true">✉</div><h2 id="heading">一封信，两座岛</h2><p id="description">从脚下的浮岛挖几块土，搭一座通往红色邮筒的桥。</p><button id="start" disabled>正在加载</button></div>
+</section>
+<script type="module" src="./game.mjs"></script>
+</body>
+</html>

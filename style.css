@@ -1,0 +1,29 @@
+*{box-sizing:border-box}
+body{margin:0;background:#a8daf3;color:#153b49;font:16px/1.5 "Microsoft YaHei",system-ui,sans-serif;overflow:hidden}
+#game,canvas,.overlay{position:fixed;inset:0;width:100%;height:100%}
+.brand,.mission,.inventory,footer,#notice,#crosshair{position:fixed;pointer-events:none}
+.brand{top:24px;left:30px;text-shadow:0 1px 4px #ffffffb0}
+.brand span{letter-spacing:.22em;font-size:13px;font-weight:800}
+h1,h2,p{margin:0}
+h1{font-size:34px;letter-spacing:.08em;line-height:1.25}
+.mission,.inventory,footer{background:#f6fcfff0;box-shadow:0 4px 18px #27577020;border:1px solid white;border-radius:12px}
+.mission{top:25px;right:30px;padding:10px 16px;display:grid}
+.mission span{font-size:14px;color:#386171}
+.inventory{bottom:26px;left:30px;display:flex;align-items:center;gap:12px;padding:10px 14px}
+.inventory i{width:26px;height:26px;border-radius:4px;background:linear-gradient(#6aac54 28%,#aa7652 29%);box-shadow:inset -5px -5px #0002}
+.inventory strong{margin-left:8px;font-size:22px;font-variant-numeric:tabular-nums}
+footer{bottom:26px;right:30px;padding:12px;display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+kbd{font:inherit;font-weight:800}
+#crosshair,#notice{left:50%;transform:translateX(-50%);color:white;text-shadow:0 1px 3px #152c36}
+#crosshair{top:50%;transform:translate(-50%,-50%);font:28px monospace}
+#notice{top:58%;font-weight:700}
+.overlay{display:grid;place-items:center;background:#12395135}
+[hidden]{display:none!important}
+.card{width:min(390px,90vw);border:1px solid white;border-radius:22px;background:#f9fdfff2;padding:30px;text-align:center;box-shadow:0 20px 60px #173e5650}
+.stamp{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 12px;border-radius:14px;background:#da4c43;color:white;font-size:30px}
+h2{font-size:27px}
+p{margin:10px 0 20px;color:#355b69}
+button{background:#175568;color:white;border:0;border-radius:10px;padding:11px 24px;font:inherit;font-weight:700;cursor:pointer}
+button:disabled{opacity:.65;cursor:default}
+button:focus-visible{outline:3px solid #db633c;outline-offset:4px}
+@media(max-width:900px){footer{left:30px;bottom:14px;gap:8px 12px}.inventory{bottom:82px}}
