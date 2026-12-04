@@ -8,11 +8,15 @@
 </head>
 <body>
 <main id="game" aria-label="云端邮差游戏画面"></main>
-<header class="brand"><span>SKY COURIER</span><h1>云端邮差</h1></header>
+<header class="brand"><span>SKY COURIER · v0.2.1</span><h1>云端邮差</h1></header>
 <section class="mission" aria-label="邮局面板">
   <div class="ledger"><strong id="day">第 1 / 3 天</strong><span>建材 <b id="stock">8</b></span><span>邮币 <b id="coins">0</b></span></div>
   <div id="orders"></div>
-  <div class="actions"><button id="buy" disabled>买 1 块 · 1 邮币</button><button id="closeDay" disabled>结束营业</button></div>
+  <div class="actions" id="officeActions" hidden>
+    <button id="resume">继续投递</button>
+    <button id="buy" disabled>买 1 块 · 1 邮币</button>
+    <button id="closeDay" disabled>结束营业</button>
+  </div>
   <small id="receipt" role="status">按 Esc 操作面板</small>
 </section>
 <div id="crosshair" hidden aria-hidden="true">+</div>

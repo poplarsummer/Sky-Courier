@@ -1,4 +1,4 @@
-const ui = Object.fromEntries(['game','crosshair','notice','stock','overlay','heading','description','start','day','coins','orders','buy','closeDay','receipt'].map(id => [id, document.getElementById(id)]));
+const ui = Object.fromEntries(['game','crosshair','notice','stock','overlay','heading','description','start','day','coins','orders','officeActions','resume','buy','closeDay','receipt'].map(id => [id, document.getElementById(id)]));
 
 try {
   const THREE = await import('./vendor/three.module.js');
@@ -116,6 +116,12 @@ function launch(THREE) {
   let yaw = -Math.PI/2, pitch = -0.06, velocity = 0, grounded = false;
   let stock = 8, coins = 0, day = 1, finished = false, began = false, noticeTimer;
   const active = () => document.pointerLockElement === renderer.domElement && !finished;
+  function updateControls() {
+    const walking = active();
+    ui.crosshair.hidden = !walking;
+    ui.overlay.hidden = began && !finished;
+    ui.officeActions.hidden = !began || walking || finished;
+  }
   function connections() {
     const pending = [[-3,-1,0]];
     const visited = new Set();
@@ -172,6 +178,8 @@ function launch(THREE) {
       ui.heading.textContent = '三天营业结束';
       ui.description.textContent = `邮局剩余 ${coins} 邮币和 ${stock} 块建材。`;
       ui.start.textContent = '重新开局';
+      updateControls();
+      ui.start.focus();
     } else day++;
     renderOffice();
   });
@@ -281,23 +289,24 @@ function launch(THREE) {
   window.addEventListener('blur', () => keys.clear());
   document.addEventListener('pointerlockchange', () => {
     keys.clear();
-    ui.crosshair.hidden = !active();
-    ui.overlay.hidden = active();
-    document.body.classList.toggle('walking',active());
     if (active()) began = true;
-    else if (began && !finished) {
-      ui.heading.textContent = '投递暂停';
-      ui.description.textContent = '在右上角买建材或结束营业。两条路线都需先亲自送达。';
-      ui.start.textContent = '继续投递';
-    }
+    updateControls();
     renderOffice();
+    if (!ui.officeActions.hidden) ui.resume.focus();
   });
-  function lockError() { ui.description.textContent = '浏览器未能锁定鼠标，请点击按钮重试。'; }
+  function lockError() {
+    const status = began ? ui.receipt : ui.description;
+    status.textContent = '浏览器未能锁定鼠标，请点击按钮重试。';
+  }
+  function lockPointer() {
+    renderer.domElement.requestPointerLock()?.catch(lockError);
+  }
   document.addEventListener('pointerlockerror', lockError);
   ui.start.addEventListener('click', () => {
     if (finished) return location.reload();
-    renderer.domElement.requestPointerLock()?.catch(lockError);
+    lockPointer();
   });
+  ui.resume.addEventListener('click', lockPointer);
   function resize() {
     renderer.setSize(innerWidth,innerHeight);
     camera.aspect = innerWidth/innerHeight;

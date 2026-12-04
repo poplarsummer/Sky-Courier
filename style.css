@@ -16,8 +16,8 @@ h1{font-size:34px;letter-spacing:.08em;line-height:1.25}
 .order span{text-align:right}
 .actions button{font-size:14px;padding:6px 10px}
 #receipt{min-height:1.5em;color:#386171;font-size:14px}
-body:not(.walking) .actions button{pointer-events:auto}
-.walking .actions{display:none}
+.actions{flex-wrap:wrap;justify-content:flex-start}
+.actions button{pointer-events:auto}
 footer{bottom:26px;right:30px;padding:12px;display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
 kbd{font:inherit;font-weight:800}
 #crosshair,#notice{left:50%;transform:translateX(-50%);color:white;text-shadow:0 1px 3px #152c36}
